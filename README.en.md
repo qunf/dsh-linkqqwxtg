@@ -70,22 +70,22 @@
 ---
 
 > [!IMPORTANT]
-> **Install using the full package name: `@xmanrui/dsh-im`**
+> **Install using the full package name: `dsh-linkqqwxtg`**
 >
 > To avoid name confusion, copy the full package name below when searching the plugin marketplace, entering it in the plugin installer, or installing from the command line.
 >
 > ```text
-> @xmanrui/dsh-im
+> dsh-linkqqwxtg
 > ```
 >
 > Choose one command: use **Desktop**'s built-in terminal or the terminal used to start the current Harness for **Web**.
 >
 > ```sh
-> dsh plugin --profile desktop add -w @xmanrui/dsh-im
+> dsh plugin --profile desktop add -w dsh-linkqqwxtg
 > ```
 >
 > ```sh
-> dsh plugin --profile web add -w @xmanrui/dsh-im
+> dsh plugin --profile web add -w dsh-linkqqwxtg
 > ```
 >
 > Restart Desktop or `dsh web`, refresh the browser for Web, then open **Settings → IM Bot**.
@@ -188,12 +188,12 @@ Host defaults are `qq.voice.enabled` and `qq.voice.maxSeconds` (an integer from 
 
 ## Installation
 
-Install the published stable release of **`@xmanrui/dsh-im`** from npm (recommended). Choose the command for the application you use:
+Install the published stable release of **`dsh-linkqqwxtg`** from npm (recommended). Choose the command for the application you use:
 
 **DSH Desktop**: run in the current Desktop application's built-in terminal:
 
 ```sh
-dsh plugin --profile desktop add -w @xmanrui/dsh-im
+dsh plugin --profile desktop add -w dsh-linkqqwxtg
 ```
 
 Restart DSH Desktop after installation.
@@ -201,7 +201,7 @@ Restart DSH Desktop after installation.
 **DSH Web**: run in the terminal environment used to start the current Harness:
 
 ```sh
-dsh plugin --profile web add -w @xmanrui/dsh-im
+dsh plugin --profile web add -w dsh-linkqqwxtg
 ```
 
 Restart `dsh web` and refresh the browser after installation.
@@ -213,7 +213,7 @@ Local `dsh web` and DSH Desktop reuse the current Host's internal services by de
 To try the latest code before it is published to npm, use the GitHub-source installer instead:
 
 ```sh
-npx -y github:xmanrui/dsh-im install
+npx -y github:qunf/dsh-linkqqwxtg install
 ```
 
 A GitHub-source installation fetches and builds a Git dependency directly. With pnpm 10 or newer, the profile may first need an `allowBuilds` entry in `pnpm-workspace.yaml`. Most users should prefer the stable npm release.
@@ -236,15 +236,15 @@ A GitHub-source installation fetches and builds a Git dependency directly. With 
 >
 >    ```sh
 >    # macOS / Linux
->    PATH="/opt/homebrew/bin:$PATH" dsh plugin --profile web add --save-exact github:xmanrui/dsh-im
+>    PATH="/opt/homebrew/bin:$PATH" dsh plugin --profile web add --save-exact github:qunf/dsh-linkqqwxtg
 >    ```
 >
 >    ```powershell
 >    # Windows PowerShell
->    $env:PATH = "<folder containing pnpm 10.x>;$env:PATH"; dsh plugin --profile web add --save-exact github:xmanrui/dsh-im
+>    $env:PATH = "<folder containing pnpm 10.x>;$env:PATH"; dsh plugin --profile web add --save-exact github:qunf/dsh-linkqqwxtg
 >    ```
 >
-> `npx -y github:xmanrui/dsh-im install` detects this mismatch before invoking pnpm (including the JSON-format `.modules.yaml` pnpm 12 writes) and prints the same guidance.
+> `npx -y github:qunf/dsh-linkqqwxtg install` detects this mismatch before invoking pnpm (including the JSON-format `.modules.yaml` pnpm 12 writes) and prints the same guidance.
 
 After installation, follow the built-in instructions on each channel page to scan a QR code or enter credentials. Secrets and Tokens are sent only to the local Harness Host and stored through its protected credential provider; status responses and bot lists never return them.
 
@@ -408,7 +408,7 @@ dsh-im `5.11.0` has also been verified with DSH `0.2.3-alpha.3`, now registered 
 ```sh
 npm install
 npm run check
-node bin/dsh-im.mjs install --source .
+node bin/dsh-linkqqwxtg.mjs install --source .
 ```
 
 `npm run check` runs unit tests, builds the Host and Client artifacts, and verifies that the published package contains neither credentials nor standalone channel settings-page registrations.

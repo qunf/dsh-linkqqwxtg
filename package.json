@@ -1,8 +1,8 @@
 {
-  "name": "@xmanrui/dsh-im",
-  "version": "5.16.4",
+  "name": "dsh-linkqqwxtg",
+  "version": "5.17.0",
   "icon": "./assets/logo-plugin-message-link-gradient.webp",
-  "description": "把 QQ、微信和 Telegram 接入 DSH 的精简版 dsh-im（仅保留常用三渠道）。 Connect QQ, WeChat and Telegram to DSH.",
+  "description": "把 QQ、微信和 Telegram 接入 DSH 的精简版 dsh-linkqqwxtg（仅保留常用三渠道）。 Connect QQ, WeChat and Telegram to DSH.",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -22,17 +22,17 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/qunf/dsh-im.git"
+    "url": "git+https://github.com/qunf/dsh-linkqqwxtg.git"
   },
-  "homepage": "https://github.com/qunf/dsh-im#readme",
+  "homepage": "https://github.com/qunf/dsh-linkqqwxtg#readme",
   "bugs": {
-    "url": "https://github.com/qunf/dsh-im/issues"
+    "url": "https://github.com/qunf/dsh-linkqqwxtg/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "bin": {
-    "dsh-im": "bin/dsh-im.mjs"
+    "dsh-linkqqwxtg": "bin/dsh-linkqqwxtg.mjs"
   },
   "main": "./lib/index.js",
   "exports": {
@@ -97,9 +97,16 @@
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.1",
     "@larksuiteoapi/node-sdk": "1.73.0",
+    "@matrix-org/olm": "3.2.15",
+    "@tencent-qqmail/agently-cli": "^1.0.18",
+    "@wecom/aibot-node-sdk": "1.0.7",
     "@whiskeysockets/baileys": "7.0.0-rc14",
+    "dingtalk-stream": "2.1.4",
     "esbuild": "0.25.9",
     "https-proxy-agent": "5.0.1",
+    "imapflow": "^2.0.5",
+    "mailparser": "^3.9.43",
+    "nodemailer": "^10.1.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-test-renderer": "18.3.1",

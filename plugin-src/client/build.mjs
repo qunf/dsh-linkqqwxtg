@@ -15,7 +15,7 @@ import {
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(sourceDirectory, '../..');
 const outputPath = resolve(packageRoot, 'lib/client.js');
-const loaderId = process.env.DSH_IM_CLIENT_ID ?? '@xmanrui/dsh-im';
+const loaderId = process.env.DSH_IM_CLIENT_ID ?? 'dsh-linkqqwxtg';
 // Same switch as the Host build: the page must not offer a tab for a channel the
 // Host bundle does not carry.
 const selection = parseChannelSelection(channelSelectionArgument(process.argv.slice(2)));

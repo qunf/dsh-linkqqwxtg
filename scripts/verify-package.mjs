@@ -35,7 +35,7 @@ async function readSourceTree(directory) {
 const required = [
   'lib/index.js',
   'lib/client.js',
-  'bin/dsh-im.mjs',
+  'bin/dsh-linkqqwxtg.mjs',
   'cordis.patch.yml',
   'scripts/verify-injected-context.mjs',
   'README.md',
@@ -99,7 +99,7 @@ const [
   readFile(resolve(root, 'plugin-src/host/index.mjs'), 'utf8'),
   readFile(resolve(root, 'plugin-src/client/index.js'), 'utf8'),
   readSourceTree(resolve(root, 'plugin-src/client')),
-  stat(resolve(root, 'bin/dsh-im.mjs')),
+  stat(resolve(root, 'bin/dsh-linkqqwxtg.mjs')),
 ]);
 const manifest = JSON.parse(manifestText);
 const lock = JSON.parse(lockText);
@@ -166,18 +166,18 @@ for (const retired of ['@deepseek-ai/dsh-client-runtime', '@deepseek-ai/dsh-clie
   }
 }
 
-if (!/\bid\s*:\s*["']@xmanrui\/dsh-im["']/u.test(client)) {
-  throw new Error('client bundle does not register the dsh-im loader id');
+if (!/\bid\s*:\s*["']dsh-linkqqwxtg["']/u.test(client)) {
+  throw new Error('client bundle does not register the dsh-linkqqwxtg loader id');
 }
 const sourceSectionMarkers = [
   /ctx\.slots\.inject\(\s*["']settings\.section["']/u,
   /name\s*:\s*["']settings\.section["']/u,
-  /id\s*:\s*["']xmanrui-dsh-im["']/u,
+  /id\s*:\s*["']dsh-linkqqwxtg["']/u,
   /order\s*:\s*21\b/u,
   /label\s*:\s*\(\)\s*=>\s*t\(\s*["']IM机器人["']\s*\)/u,
   /locale\s*:\s*IM_LOCALE_NAMESPACE\b/u,
 ];
-const bundleSectionPattern = /name\s*:\s*["']settings\.section["']\s*,\s*id\s*:\s*["']xmanrui-dsh-im["']\s*,\s*order\s*:\s*21\s*,\s*label\s*:\s*\(\)\s*=>\s*[$A-Z_a-z][$\w]*\(\s*["']IM(?:机器人|\\u673A\\u5668\\u4EBA)["']\s*\)\s*,\s*locale\s*:\s*(?:[$A-Z_a-z][$\w]*|["']dsh-im["'])/u;
+const bundleSectionPattern = /name\s*:\s*["']settings\.section["']\s*,\s*id\s*:\s*["']dsh-linkqqwxtg["']\s*,\s*order\s*:\s*21\s*,\s*label\s*:\s*\(\)\s*=>\s*[$A-Z_a-z][$\w]*\(\s*["']IM(?:机器人|\\u673A\\u5668\\u4EBA)["']\s*\)\s*,\s*locale\s*:\s*(?:[$A-Z_a-z][$\w]*|["']dsh-im["'])/u;
 if (sourceSectionMarkers.some((pattern) => !pattern.test(clientEntrySource))
   || !/IM_LOCALE_NAMESPACE\s*=\s*["']dsh-im["']/u.test(clientSources)
   || !bundleSectionPattern.test(client)) {
@@ -293,8 +293,8 @@ if (/@xmanrui\/dsh-(?:feishu|weixin|dingtalk)/.test(
 )) {
   throw new Error('source or package metadata still depends on an external channel plugin');
 }
-if (!patch.includes("name: '@xmanrui/dsh-im'") || /dsh-(?:feishu|weixin|dingtalk)/.test(patch)) {
-  throw new Error('bundle patch must activate only dsh-im');
+if (!patch.includes("name: 'dsh-linkqqwxtg'") || /dsh-(?:feishu|weixin|dingtalk)/.test(patch)) {
+  throw new Error('bundle patch must activate only dsh-linkqqwxtg');
 }
 for (const name of ['@xmanrui/dsh-feishu', '@xmanrui/dsh-weixin', '@xmanrui/dsh-dingtalk']) {
   if (manifest.dependencies?.[name]) {
@@ -340,8 +340,8 @@ for (const [name, version] of Object.entries(bundledBuildDependencies)) {
 if (lock.packages?.['node_modules/protobufjs']?.dev !== true) {
   throw new Error('protobufjs must remain build-only in the package lock');
 }
-if (manifest.bin?.['dsh-im'] !== 'bin/dsh-im.mjs') {
-  throw new Error('package manifest must publish the dsh-im executable');
+if (manifest.bin?.['dsh-linkqqwxtg'] !== 'bin/dsh-linkqqwxtg.mjs') {
+  throw new Error('package manifest must publish the dsh-linkqqwxtg executable');
 }
 if (/(?:from\s*|import\s*\(|require\s*\()\s*["'](?:@larksuiteoapi\/node-sdk|@whiskeysockets\/baileys|https-proxy-agent|protobufjs)(?:\/[^"']*)?["']/.test(host)) {
   throw new Error('host bundle must not import a bundled SDK, proxy agent, or protobufjs at runtime');
@@ -350,7 +350,7 @@ if (!/(?:from\s*|import\s*\()\s*["']undici["']/.test(host)) {
   throw new Error('host bundle must retain undici as an external runtime dependency');
 }
 if (process.platform !== 'win32' && (executable.mode & 0o111) === 0) {
-  throw new Error('dsh-im CLI is not executable');
+  throw new Error('dsh-linkqqwxtg CLI is not executable');
 }
 if (/private-bot-token|must-be-rolled-back|DEEPSEEK_API_KEY=/.test(client + host)) {
   throw new Error('built artifacts contain a test or environment secret marker');
@@ -368,4 +368,4 @@ if (typeof deliveryApi?.createTarget !== 'function') {
   throw new Error('host bundle must expose dshIm.createTarget; rebuild before publishing');
 }
 
-console.log('Verified dsh-im package artifacts.');
+console.log('Verified dsh-linkqqwxtg package artifacts.');

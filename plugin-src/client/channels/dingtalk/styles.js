@@ -1,4 +1,4 @@
-export const DINGTALK_STYLE_ID = 'xmanrui-dsh-im-dingtalk-settings';
+export const DINGTALK_STYLE_ID = 'dsh-linkqqwxtg-dingtalk-settings';
 
 const CSS = String.raw`
 .ddt-page {
@@ -128,7 +128,7 @@ export function installDingtalkStyles() {
   const existing = document.querySelector(`style[data-plugin-css="${DINGTALK_STYLE_ID}"]`);
   if (existing) return () => {};
   const style = document.createElement('style');
-  style.dataset.plugin = '@xmanrui/dsh-im';
+  style.dataset.plugin = 'dsh-linkqqwxtg';
   style.dataset.pluginCss = DINGTALK_STYLE_ID;
   style.textContent = CSS;
   document.head.appendChild(style);

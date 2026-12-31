@@ -50,7 +50,7 @@ function decodeWithFfmpeg(command, format, bytes, maxSeconds, signal) {
 // channels or detaching the original buffer needed for a normal file fallback.
 async function encodeInWorker(bytes, format, maxSeconds, signal) {
   signal?.throwIfAborted();
-  const url = new URL('./src/channels/qq/voice-worker.mjs', import.meta.resolve('@xmanrui/dsh-im/package.json'));
+  const url = new URL('./src/channels/qq/voice-worker.mjs', import.meta.resolve('dsh-linkqqwxtg/package.json'));
   const worker = new Worker(url, { workerData: { bytes, format, maxSeconds }, execArgv: [] });
   let onAbort;
   try {

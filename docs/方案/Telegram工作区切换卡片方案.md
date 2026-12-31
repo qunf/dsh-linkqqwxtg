@@ -185,7 +185,7 @@
 | `npm run check`（构建 + 4421 测试 + 打包校验） | ✅ | `_notes/check-2.log`：`ℹ tests 4421 / pass 4421 / fail 0`、`EXIT_0` |
 | GitHub Actions（Node 24 ubuntu + Windows 回归） | ✅ | fork PR #1 的验证分支 run `39627534098`：两个 job 全 success（`Test, build, and verify package`、`Workspace and QR regression tests (Windows)`） |
 | 干净环境（删 `node_modules`/`lib` 后 `npm ci && npm run check`） | ✅ | 在临时副本（无 `node_modules`/`lib`/`.git`）重装依赖后跑完整 check：`ℹ tests 4421 / pass 4421 / fail 0`、`EXIT_0`、`Verified dsh-im package artifacts.`（`_notes/clean-check.log`） |
-| 宿主加载（隔离 `DSH_HOME` 启动真实 dsh web） | ✅ | `_notes/host-e2e.sh`：把 profile 里的 `@xmanrui/dsh-im` 指向本地仓库后，`dsh web` 在 5011 端口正常启动（`HOST_E2E_OK`）；再给 `lib/index.js` 临时追加启动打点重跑，日志出现 `[dsh-im-local-marker] loaded from local working tree`，且无 boot error → 真实 Host 加载的确实是本地构建。打点已还原（`sha256` 与提交一致） |
+| 宿主加载（隔离 `DSH_HOME` 启动真实 dsh web） | ✅ | `_notes/host-e2e.sh`：把 profile 里的 `dsh-linkqqwxtg` 指向本地仓库后，`dsh web` 在 5011 端口正常启动（`HOST_E2E_OK`）；再给 `lib/index.js` 临时追加启动打点重跑，日志出现 `[dsh-im-local-marker] loaded from local working tree`，且无 boot error → 真实 Host 加载的确实是本地构建。打点已还原（`sha256` 与提交一致） |
 | 真实 Telegram 机器人收到卡片并可点击切换 | ✅ | 2026-10-22 在 `wings-gpd`（KDE Wayland + Telegram Desktop 7.3.1）+ 独立 `DSH_HOME` 实例 + 临时测试 bot 上真机验证：单工作区卡、多工作区卡点击原地切换、切换后 `/status` 反映新路径（测试 bot 验证后已删除） |
 
 ### 真机验证（2026-10-22）

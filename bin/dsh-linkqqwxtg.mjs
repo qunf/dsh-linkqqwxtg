@@ -5,8 +5,8 @@ import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const PACKAGE_NAME = '@xmanrui/dsh-im';
-const DEFAULT_SOURCE = 'github:xmanrui/dsh-im';
+const PACKAGE_NAME = 'dsh-linkqqwxtg';
+const DEFAULT_SOURCE = 'github:qunf/dsh-linkqqwxtg';
 const LEGACY_PACKAGES = [
   '@xmanrui/dsh-feishu',
   '@xmanrui/dsh-weixin',
@@ -15,12 +15,12 @@ const LEGACY_PACKAGES = [
 
 function usage() {
   console.log(`Usage:
-  dsh-im install [--profile web] [--source <package-spec>]
-  dsh-im uninstall [--profile web]
+  dsh-linkqqwxtg install [--profile web] [--source <package-spec>]
+  dsh-linkqqwxtg uninstall [--profile web]
 
 Examples:
-  npx -y github:xmanrui/dsh-im install
-  dsh-im install --source .`);
+  npx -y github:qunf/dsh-linkqqwxtg install
+  dsh-linkqqwxtg install --source .`);
 }
 
 function takeOption(args, name, fallback) {
@@ -148,7 +148,7 @@ try {
     }
     console.log('\nIM 机器人插件已安装。请重启 dsh web、刷新浏览器，然后打开「设置 → IM机器人」。');
     if (legacy.size > 0) {
-      console.log('已用 dsh-im 替换独立飞书/微信/钉钉插件；原有凭据和扫码绑定保持不变。');
+      console.log('已用 dsh-linkqqwxtg 替换独立飞书/微信/钉钉插件；原有凭据和扫码绑定保持不变。');
     }
   } else if (command === 'uninstall') {
     if (args.length > 0) throw new Error(`无法识别的参数：${args.join(' ')}`);
@@ -159,6 +159,6 @@ try {
     throw new Error(`无法识别的命令：${command}`);
   }
 } catch (error) {
-  console.error(`dsh-im: ${error.message}`);
+  console.error(`dsh-linkqqwxtg: ${error.message}`);
   process.exit(1);
 }

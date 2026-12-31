@@ -8,7 +8,7 @@
 
 | 项目 | 决定 |
 | --- | --- |
-| 更新对象 | 仅 `@xmanrui/dsh-im` 插件，不更新 Harness、Desktop 本体或其他插件 |
+| 更新对象 | 仅 `dsh-linkqqwxtg` 插件，不更新 Harness、Desktop 本体或其他插件 |
 | 更新来源 | npm；不查询 GitHub Release、不拉 GitHub 源码、不提供 GitHub 回退源 |
 | 更新版本 | npm `latest` 指向的稳定版本；安装用户确认的具体版本号 |
 | 检查方式 | 用户点击“检查更新”；首期不做启动时或后台定时检查 |
@@ -142,7 +142,7 @@ Desktop 优先读取已声明的可选 `desktopProfiles` 服务的 `current.name
 以 `web` profile、目标版本 `3.0.8` 为示例，安装命令语义为：
 
 ```sh
-dsh plugin --profile web add -w --save-exact @xmanrui/dsh-im@3.0.8 --registry=https://registry.npmjs.org/
+dsh plugin --profile web add -w --save-exact dsh-linkqqwxtg@3.0.8 --registry=https://registry.npmjs.org/
 ```
 
 实际 profile 和版本来自 Host 已验证的更新记录，不写死为示例值。`--save-exact` 保存精确版本；不使用 `@latest` 在点击后重新选择版本，不执行无包名的全量 `update`。[pnpm 参数说明](https://pnpm.io/cli/add)
@@ -161,7 +161,7 @@ macOS 适配器使用 Desktop 内置的 CLI bootstrap，与 Desktop 自己的终
 可执行程序：当前 Desktop 的 process.execPath
 参数：--expose-internals <已验证的 desktop-cli.js>
       plugin --profile <当前 profile> add -w --save-exact
-      @xmanrui/dsh-im@<确认版本> --registry=https://registry.npmjs.org/
+      dsh-linkqqwxtg@<确认版本> --registry=https://registry.npmjs.org/
 子进程环境：ELECTRON_RUN_AS_NODE=1，当前 DSH_HOME，Desktop 的 pnpm PATH
 ```
 
@@ -420,7 +420,7 @@ DSH_TELEMETRY_DISABLED=1 \
 按钮使用当前 Node 和已校验 CLI 入口执行的命令，等价于：
 
 ```sh
-dsh plugin --profile web add -w --save-exact @xmanrui/dsh-im@3.0.8 --registry=https://registry.npmjs.org/
+dsh plugin --profile web add -w --save-exact dsh-linkqqwxtg@3.0.8 --registry=https://registry.npmjs.org/
 ```
 
 `web` 来自当前 Host 的 profile，不接受浏览器传入的替代 profile。这里的 3.0.8 是本次官方 npm 检查和用户确认的目标，不是运行时写死的更新版本。

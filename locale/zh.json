@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "IM 机器人 (dsh-im)",
-    "description": "把微信、飞书、企微、钉钉、QQ、Telegram、WhatsApp、Slack、Discord、Matrix接入DSH。"
+    "title": "IM 机器人 (dsh-linkqqwxtg)",
+    "description": "把 QQ、微信和 Telegram 接入 DSH 的 dsh-linkqqwxtg 插件。"
   }
 }

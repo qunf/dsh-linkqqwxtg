@@ -139,7 +139,7 @@ test('Host composes IM channels and the AI Office connector inside one plugin co
 
   await plugin.apply(ctx, config);
 
-  assert.equal(name, 'dsh-im-host');
+  assert.equal(name, 'dsh-linkqqwxtg-host');
   assert.deepEqual(inject, [
     'connection',
     'credentials',

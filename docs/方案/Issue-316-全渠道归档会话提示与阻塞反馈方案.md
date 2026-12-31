@@ -117,7 +117,7 @@
 
 **2026-10-04 本机飞书验收**
 
-本机 Desktop 的 `@xmanrui/dsh-im` 使用当前仓库的链接安装。完成构建后重启 Desktop，使用飞书机器人“今天是牢梁”私聊测试。实测构建的 `lib/index.js` SHA-256 为 `d2c7f0a2d573acf7ceb6e1e5c353b0247d17a0ef5655db0d9a486491aa79363d`。
+本机 Desktop 的 `dsh-linkqqwxtg` 使用当前仓库的链接安装。完成构建后重启 Desktop，使用飞书机器人“今天是牢梁”私聊测试。实测构建的 `lib/index.js` SHA-256 为 `d2c7f0a2d573acf7ceb6e1e5c353b0247d17a0ef5655db0d9a486491aa79363d`。
 
 | 步骤 | 实际结果 |
 | --- | --- |

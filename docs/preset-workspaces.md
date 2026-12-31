@@ -7,7 +7,7 @@
 ```yaml
 - insert:
     - id: xmanrui-dsh-im
-      name: '@xmanrui/dsh-im'
+      name: 'dsh-linkqqwxtg'
       config:
         groupByAgentPreset: true
         feishu:

@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const installer = join(root, 'bin', 'dsh-im.mjs');
+const installer = join(root, 'bin', 'dsh-linkqqwxtg.mjs');
 
 /** A profile home with an optional .modules.yaml and a fake pnpm whose version the probe must read. */
 async function withFixture(manifest, fakePnpmVersion, fn) {
@@ -95,6 +95,6 @@ test('uninstall refusal speaks of 卸载, never of 安装', async () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr ?? '', /本次卸载/);
     assert.doesNotMatch(result.stderr ?? '', /本次安装/);
-    assert.match(result.stderr ?? '', /remove @xmanrui\/dsh-im/);
+    assert.match(result.stderr ?? '', /remove dsh-linkqqwxtg/);
   });
 });

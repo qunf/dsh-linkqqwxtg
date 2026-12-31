@@ -71,22 +71,22 @@
 ---
 
 > [!IMPORTANT]
-> **安装请认准完整包名：`@xmanrui/dsh-im`**
+> **安装请认准完整包名：`dsh-linkqqwxtg`**
 >
 > 为避免名称混淆，在插件市场搜索、插件安装框中填写或使用命令安装时，请复制下方完整包名。
 >
 > ```text
-> @xmanrui/dsh-im
+> dsh-linkqqwxtg
 > ```
 >
 > 选择对应的一条命令：**Desktop** 在内置终端执行，**Web** 在启动当前 Harness 的终端执行。
 >
 > ```sh
-> dsh plugin --profile desktop add -w @xmanrui/dsh-im
+> dsh plugin --profile desktop add -w dsh-linkqqwxtg
 > ```
 >
 > ```sh
-> dsh plugin --profile web add -w @xmanrui/dsh-im
+> dsh plugin --profile web add -w dsh-linkqqwxtg
 > ```
 >
 > 安装后重启 Desktop 或 `dsh web`，Web 刷新浏览器，再打开「设置 → IM机器人」。
@@ -193,12 +193,12 @@ Host 可通过 `qq.voice.enabled` 和 `qq.voice.maxSeconds`（1 至 60 的整数
 
 ## 安装
 
-推荐从 npm 安装已发布的稳定版本 **`@xmanrui/dsh-im`**。请按实际使用的运行方式选择对应命令：
+推荐从 npm 安装已发布的稳定版本 **`dsh-linkqqwxtg`**。请按实际使用的运行方式选择对应命令：
 
 **DSH Desktop**：在当前 Desktop 的内置终端中执行：
 
 ```sh
-dsh plugin --profile desktop add -w @xmanrui/dsh-im
+dsh plugin --profile desktop add -w dsh-linkqqwxtg
 ```
 
 安装完成后重启 DSH Desktop。
@@ -206,7 +206,7 @@ dsh plugin --profile desktop add -w @xmanrui/dsh-im
 **DSH Web**：在启动当前 Harness 的终端环境中执行：
 
 ```sh
-dsh plugin --profile web add -w @xmanrui/dsh-im
+dsh plugin --profile web add -w dsh-linkqqwxtg
 ```
 
 安装完成后重启 `dsh web`，并刷新浏览器。
@@ -218,7 +218,7 @@ dsh plugin --profile web add -w @xmanrui/dsh-im
 如需试用尚未发布到 npm 的最新代码，可以改用 GitHub 源安装器：
 
 ```sh
-npx -y github:xmanrui/dsh-im install
+npx -y github:qunf/dsh-linkqqwxtg install
 ```
 
 GitHub 源安装会直接拉取并构建 Git 依赖；pnpm 10 及以上版本可能要求先在 profile 的 `pnpm-workspace.yaml` 中允许该依赖执行构建脚本。普通用户建议优先使用 npm 稳定版。
@@ -241,15 +241,15 @@ GitHub 源安装会直接拉取并构建 Git 依赖；pnpm 10 及以上版本可
 >
 >    ```sh
 >    # macOS / Linux
->    PATH="/opt/homebrew/bin:$PATH" dsh plugin --profile web add --save-exact github:xmanrui/dsh-im
+>    PATH="/opt/homebrew/bin:$PATH" dsh plugin --profile web add --save-exact github:qunf/dsh-linkqqwxtg
 >    ```
 >
 >    ```powershell
 >    # Windows PowerShell
->    $env:PATH = "<pnpm 10.x 所在目录>;$env:PATH"; dsh plugin --profile web add --save-exact github:xmanrui/dsh-im
+>    $env:PATH = "<pnpm 10.x 所在目录>;$env:PATH"; dsh plugin --profile web add --save-exact github:qunf/dsh-linkqqwxtg
 >    ```
 >
-> `npx -y github:xmanrui/dsh-im install` 会在调用 pnpm 前检测这类不匹配（兼容 pnpm 12 写入的 JSON 格式 `.modules.yaml`），并给出与上面相同的提示。
+> `npx -y github:qunf/dsh-linkqqwxtg install` 会在调用 pnpm 前检测这类不匹配（兼容 pnpm 12 写入的 JSON 格式 `.modules.yaml`），并给出与上面相同的提示。
 
 安装后，在对应渠道页面按照内置引导完成扫码或凭据配置。所有 Secret 和 Token 只提交给本机 Harness Host，并写入受保护的凭据存储；状态接口和机器人列表不会回传这些凭据。
 
@@ -414,7 +414,7 @@ dsh-im `5.11.0` 也已验证兼容 DSH `0.2.3-alpha.3`，并在 `dsh.compatibili
 ```sh
 npm install
 npm run check
-node bin/dsh-im.mjs install --source .
+node bin/dsh-linkqqwxtg.mjs install --source .
 ```
 
 `npm run check` 运行单元测试、构建 Host/Client 产物，并验证发布包不包含凭据或独立渠道设置页注册。

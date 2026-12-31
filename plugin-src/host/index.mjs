@@ -35,7 +35,7 @@ import { installUpdateRpc } from './update-rpc.mjs';
 import { installChannelListRpc } from './channel-list-rpc.mjs';
 import { rootScope } from './root-scope.mjs';
 
-export const name = 'dsh-im-host';
+export const name = 'dsh-linkqqwxtg-host';
 export const inject = [
   'connection',
   'credentials',
