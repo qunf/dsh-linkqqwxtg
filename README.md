@@ -419,20 +419,21 @@ node bin/dsh-im.mjs install --source .
 
 `npm run check` 运行单元测试、构建 Host/Client 产物，并验证发布包不包含凭据或独立渠道设置页注册。
 
-### 只打包指定渠道（精简构建）
+### 构建范围（精简版）
 
-默认构建把全部渠道打进同一个 Host bundle。如果一台机器只用一两个渠道，可以用 `DSH_IM_CHANNELS`（逗号分隔）或 `--channels=` 只保留它们：
+本仓库是仅保留 QQ、微信、Telegram 的精简分支。`npm run build` 默认只打包这三个渠道，并同时生成压缩后的 Host/Client 产物；未选中的渠道在构建期替换为空模块，对应渠道的运行时依赖也已从 `dependencies` 中移除。
+
+如需临时调整渠道，也可以使用 `DSH_IM_CHANNELS`（逗号分隔）或 `--channels=`：
 
 ```sh
-DSH_IM_CHANNELS=feishu npm run build
-npm run build:lite   # 等价于上一条，不依赖 shell 环境变量语法
+DSH_IM_CHANNELS=qq,weixin,telegram npm run build
 ```
 
 - 被排除的渠道在构建期替换成空模块：它们的实现和 SDK 不进入 bundle，也不出现在 Host 的渠道列表与设置页里；
 - 未知渠道名直接让构建失败，避免"少打包了却没发现"；
-- 发布包的 `dependencies` 不变，精简构建只减小产物体积；按下发渠道裁剪依赖属于发布方的后续处理。
+- 本精简分支只保留 QQ、微信、Telegram 的运行时依赖；重新启用其他渠道前，需从上游恢复对应源码与依赖，并同步调整 `scripts/verify-package.mjs` 的校验范围。
 
-正式发布使用 `npm publish`：`prepublishOnly` 会先强制全渠道重建并验证包，忽略 `DSH_IM_CHANNELS`，覆盖之前的精简产物。也可用 `npm run build:full` 手动恢复完整版。自用精简包仍可在精简构建后运行 `npm pack`。
+`npm run check` 会执行三渠道构建、测试与包校验；`npm pack` 可用于生成精简安装包（发布前 `prepublishOnly` 同样执行构建与校验）。
 
 IM 管理接口默认沿用 Harness 的浏览器认证和 Host／Origin 信任检查。只要 Harness 已允许并认证当前局域网访问，便可直接查看和配置 IM 机器人，无需额外修改 dsh-im 配置。
 

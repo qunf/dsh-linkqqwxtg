@@ -2,7 +2,21 @@ import { access, readFile, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import {
+  CHANNELS,
+  channelSelectionArgument,
+  parseChannelSelection,
+} from '../plugin-src/host/channel-selection.mjs';
+
 const root = resolve(import.meta.dirname, '..');
+const selection = parseChannelSelection(
+  channelSelectionArgument(process.argv.slice(2)) || 'qq,weixin,telegram',
+);
+const selectedDirs = new Set(selection.selected.map((key) => (
+  CHANNELS.find((channel) => channel.key === key).dir
+)));
+const leanDefault = selectedDirs.size === 3
+  && selectedDirs.has('qq') && selectedDirs.has('weixin') && selectedDirs.has('telegram');
 
 async function readSourceTree(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -227,17 +241,19 @@ if (/role:\s*["']switch|type:\s*["']checkbox/.test(otherClientSources)
   || (conversationDirectorySettingsSource.match(/role:\s*["']switch["']/g) ?? []).length !== 1
   || (deliverySyncSettingsSource.match(/type:\s*["']checkbox["']/g) ?? []).length !== 1
   || /role:\s*["']switch["']/u.test(deliverySyncSettingsSource)
-  || (client.match(/role:\s*["']switch["']/g) ?? []).length !== 5
-  || (client.match(/type:\s*["']checkbox["']/g) ?? []).length !== 13) {
+  || (client.match(/role:\s*["']switch["']/g) ?? []).length !== (leanDefault ? 4 : 5)
+  || (client.match(/type:\s*["']checkbox["']/g) ?? []).length !== (leanDefault ? 12 : 13)) {
   throw new Error('checkable inputs must be limited to context enhancement, Session sync, email settings, Telegram thinking traces and group triggers, Feishu panel settings, QQ voice, reply content, conversation-directory settings, the delivery-target picker, and the Delivery tab');
 }
 if (!host.includes('bot.voice.set') || !client.includes('bot.voice.set')
   || !host.includes('src/channels/qq/voice-worker.mjs')) {
   throw new Error('QQ voice settings or encoder worker missing from the plugin bundle');
 }
-for (const marker of ['bot.conversation-directory.set', 'bot.conversation-directory.default.set']) {
-  if (!host.includes(marker) || !client.includes(marker)) {
-    throw new Error(`conversation-directory RPC endpoint missing from Host or Client bundle: ${marker}`);
+if (selectedDirs.has('feishu')) {
+  for (const marker of ['bot.conversation-directory.set', 'bot.conversation-directory.default.set']) {
+    if (!host.includes(marker) || !client.includes(marker)) {
+      throw new Error(`conversation-directory RPC endpoint missing from Host or Client bundle: ${marker}`);
+    }
   }
 }
 for (const marker of ['bot.context-enhancement.set', '<dsh_im_source>', '<dsh_im_source_guidance>']) {
@@ -249,7 +265,9 @@ if (!client.includes('container-type: inline-size')
   || !client.includes('@container (max-width: 680px)')) {
   throw new Error('client bundle does not contain the narrow-panel DingTalk QR layout');
 }
-for (const marker of ['/feishu', '/weixin', '/dingtalk', '/wecom', '/qq', '/slack', '/telegram', '/discord', '/whatsapp', '/matrix']) {
+for (const dir of ['feishu', 'weixin', 'dingtalk', 'wecom', 'qq', 'slack', 'telegram', 'discord', 'whatsapp', 'matrix']) {
+  if (!selectedDirs.has(dir)) continue;
+  const marker = `/${dir}`;
   if (!host.includes(marker)) {
     throw new Error(`host bundle does not contain the internal ${marker} RPC provider`);
   }
@@ -284,16 +302,26 @@ for (const name of ['@xmanrui/dsh-feishu', '@xmanrui/dsh-weixin', '@xmanrui/dsh-
   }
 }
 const directDependencies = {
-  'dingtalk-stream': '2.1.4',
   '@tencent-connect/qqbot-connector': '1.2.0',
   '@tencent-connect/qqbot-nodejs': '1.1.0',
-  '@wecom/aibot-node-sdk': '1.0.7',
   qrcode: '1.5.4',
   undici: '7.30.1',
 };
 for (const [name, version] of Object.entries(directDependencies)) {
   if (manifest.dependencies?.[name] !== version) {
     throw new Error(`${name} must be a pinned direct dependency at ${version}`);
+  }
+}
+for (const name of [
+  '@matrix-org/olm',
+  '@wecom/aibot-node-sdk',
+  'dingtalk-stream',
+  'imapflow',
+  'mailparser',
+  'nodemailer',
+]) {
+  if (manifest.dependencies?.[name] !== undefined) {
+    throw new Error(`${name} must not remain a runtime dependency in the trimmed build`);
   }
 }
 const bundledBuildDependencies = {

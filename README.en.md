@@ -413,20 +413,21 @@ node bin/dsh-im.mjs install --source .
 
 `npm run check` runs unit tests, builds the Host and Client artifacts, and verifies that the published package contains neither credentials nor standalone channel settings-page registrations.
 
-### Building only the channels you use
+### Build scope (trimmed build)
 
-The default build packs every channel into one Host bundle. When a host only runs one or two of them, `DSH_IM_CHANNELS` (comma separated) or `--channels=` keeps just those:
+This repository is a trimmed fork that keeps only QQ, WeChat (weixin), and Telegram. `npm run build` packs just these three channels by default and produces minified Host and Client artifacts; dropped channels are replaced by empty modules at build time, and their runtime dependencies have been removed from `dependencies`.
+
+You can still adjust the channel selection with `DSH_IM_CHANNELS` (comma separated) or `--channels=`:
 
 ```sh
-DSH_IM_CHANNELS=feishu npm run build
-npm run build:lite   # same thing, without shell-specific env syntax
+DSH_IM_CHANNELS=qq,weixin,telegram npm run build
 ```
 
 - A dropped channel is replaced by an empty module at build time: its implementation and SDK never enter the bundle, and it is absent from the Host channel list and the settings page;
 - an unknown channel name fails the build instead of shipping a bundle that quietly lacks it;
-- the published `dependencies` are unchanged — this shrinks the artifact only; trimming dependencies per deployment stays a packaging decision.
+- this trimmed fork keeps runtime dependencies only for QQ, WeChat, and Telegram; before re-enabling other channels, restore their source and dependencies from upstream and update the checks in `scripts/verify-package.mjs`.
 
-For an official release, `npm publish` runs `prepublishOnly` to rebuild all channels and verify the package, overriding `DSH_IM_CHANNELS` and any previous lite artifacts. Use `npm run build:full` to restore the full build manually. A custom lite build can still be packaged with `npm pack`.
+`npm run check` runs the three-channel build, tests, and package verification; `npm pack` produces the trimmed install archive (and `prepublishOnly` runs the build and verification before publishing).
 
 IM management uses Harness browser authentication and Host/Origin trust checks by default. Once Harness allows and authenticates access from your LAN address, you can view and configure IM bots without any extra dsh-im configuration.
 
