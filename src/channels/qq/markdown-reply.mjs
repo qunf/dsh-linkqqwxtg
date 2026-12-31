@@ -9,7 +9,7 @@ export { chunkMarkdownText } from '../shared/markdown-chunks.mjs';
 
 const MARKDOWN_REJECTION_CODES = new Set([40_034_090]);
 const PASSIVE_REPLY_LIMIT = Object.freeze({ c2c: 4, group: 5 });
-const PARTIAL_REPLY_NOTICE = () => t('回答较长，后续内容未能通过 QQ 完整发送，请回复“继续”。');
+const PARTIAL_REPLY_NOTICE = () => t('回答较长，后续内容未能通过 QQ 完整发送，请在网页端查看完整回答。');
 
 export function nextMsgSeq() {
   // 与 SDK getNextMsgSeq 相同的 16-bit 随机 seed；同批分片在 seed 上递增，

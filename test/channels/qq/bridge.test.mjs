@@ -2393,15 +2393,17 @@ test('QQ only accepts a button for its original visible approval, conversation a
   assert.notEqual(old, action(1, 0));
   await post('other-user', action(1, 0), { senderId: 'another-user' });
   await post('other-group', action(1, 0), { groupOpenid: 'another-group' });
+  assert.deepEqual(decisions, [], 'a button is bound to its conversation and actor');
+  // A button press posts a plain group message without @; the opaque live token
+  // lets the rightful actor decide without mentioning the bot.
   await post('no-mention', action(1, 0), { mentions: [] });
-  assert.deepEqual(decisions, []);
-  await Promise.all([post('current', action(1, 1)), post('repeat', action(1, 1))]);
-  assert.deepEqual(decisions, [['second', 'rejected']]);
+  assert.deepEqual(decisions, [['second', 'allowed-once']]);
+  await post('repeat', action(1, 0));
+  assert.deepEqual(decisions, [['second', 'allowed-once']]);
   done.resolve();
   await turn;
-  await post('already-done', action(1, 0));
+  await post('already-done', action(1, 1));
   assert.deepEqual(prompts, ['开始']);
-  assert.deepEqual(decisions, [['second', 'rejected']]);
   assert.match(replies.at(-1), /已处理/);
 });
 
@@ -2424,7 +2426,8 @@ async function questionDelivery(t, send) {
     logger: { info: log, warn: log, error: log },
     bot: {
       sendText: (target, content) => sendQuestion({ target, content }),
-      send: request => request.msgType === 0 ? sendQuestion(request) : { id: 'final' },
+      send: request => (request.msgType === 0 || request.keyboard)
+        ? sendQuestion(request) : { id: 'final' },
     },
     harness: {
       sessionExists: async () => true,

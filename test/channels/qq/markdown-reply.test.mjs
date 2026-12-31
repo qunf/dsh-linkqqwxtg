@@ -546,7 +546,7 @@ test('sendMarkdownReply uses the reserved passive reply for a visible partial no
   }, groupTarget, 'x'.repeat(4_500 * 6), { logger: { warn() {} } });
 
   assert.equal(results.length, 5);
-  assert.deepEqual(notices, ['回答较长，后续内容未能通过 QQ 完整发送，请回复“继续”。']);
+  assert.deepEqual(notices, ['回答较长，后续内容未能通过 QQ 完整发送，请在网页端查看完整回答。']);
   assert.equal(new Set(seqs).size, seqs.length);
 });
 

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { ApiError } from '@tencent-connect/qqbot-nodejs';
 import { conversationSessionWorkspace, workspacePathSnapshot } from '../shared/workspace-command.mjs';
 import { t } from '../shared/i18n.mjs';
+import { isQqCardRejection } from './question-card.mjs';
 
 export const QQ_MENU_TTL_MS = 15 * 60_000;
 const PAGE_SIZE = 6;
@@ -36,6 +36,11 @@ export class QqMenuStore {
   #key(route, actor) { return `${route}\0${actor}`; }
   has(route, actor) { return this.#entries.has(this.#key(route, actor)); }
   tokenFor(route, actor) { return this.#entries.get(this.#key(route, actor))?.token; }
+  hasLivePick(route, actor, token) {
+    const entry = this.#entries.get(this.#key(route, actor));
+    return Boolean(entry && entry.view && !entry.used
+      && entry.expiresAt > this.#now() && entry.token === token);
+  }
   clear(route, actor) { this.#entries.delete(this.#key(route, actor)); }
   begin(route, actor, context) {
     const key = this.#key(route, actor);
@@ -186,9 +191,9 @@ export function qqMenuText(view, { fallback = false } = {}) {
 export function qqMenuKeyboard(view, token) {
   const buttons = view.entries.map((entry, index) => ({
     id: `${token}_${index + 1}`,
-    render_data: { label: view.columns === 3
-      ? clean(entry.label, 24).replace(t('模式／预设'), t('预设')).replace(t('切换归档显示'), t('归档显示'))
-      : `${index + 1}. ${clean(entry.label, 32)}`, visited_label: t('已选择'), style: 0 },
+    render_data: { label: `${index + 1}. ${view.columns === 3
+      ? clean(entry.label, 20).replace(t('模式／预设'), t('预设')).replace(t('切换归档显示'), t('归档显示'))
+      : clean(entry.label, 28)}`, visited_label: t('已选择'), style: 0 },
     action: { type: 2, permission: { type: 2 }, data: `/m pick ${token} ${index + 1}`, enter: true,
       unsupport_tips: t('请回复数字选择，或发送 /m 重新打开菜单。') },
   }));
@@ -205,7 +210,7 @@ export async function sendQqMenu(bot, target, view, token, { logger = console } 
     } catch (error) {
       // A timeout may have delivered already. Only a definite provider rejection
       // permits another send, so a network fault never creates duplicate menus.
-      if (!(error instanceof ApiError) || error.httpStatus < 400 || error.httpStatus >= 500 || error.httpStatus === 429) throw error;
+      if (!isQqCardRejection(error)) throw error;
       logger.warn?.('[dsh-im:qq] menu rejected; using numbered text:', error.bizCode);
     }
   }

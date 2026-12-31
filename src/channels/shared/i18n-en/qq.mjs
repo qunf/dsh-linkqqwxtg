@@ -51,8 +51,10 @@ export default {
 
   'QQ 机器人已连接 DeepSeek Harness。':
     'The QQ bot is connected to DeepSeek Harness.',
-  '回答较长，后续内容未能通过 QQ 完整发送，请回复“继续”。':
-    'The answer is long and the rest could not be sent fully through QQ. Reply “继续” (continue) to receive it.',
+  '回答较长，后续内容未能通过 QQ 完整发送，请在网页端查看完整回答。':
+    'The answer is long and the rest could not be sent fully through QQ. View the full answer in the Web GUI.',
+  '请回复选项序号，或直接输入你的答案。': 'Reply with the option number or type your answer directly.',
+  '这个选项按钮已失效，请直接回复当前问题的答案。': 'This option button has expired. Reply directly with the answer to the current question.',
 
 
 

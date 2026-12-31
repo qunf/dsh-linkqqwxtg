@@ -1,4 +1,4 @@
-import { hash } from 'node:crypto';
+import { hash, randomBytes } from 'node:crypto';
 import timers from 'node:timers/promises';
 import { captureGroupHistory } from '../shared/group-history.mjs';
 import { SESSION_NAV_HELP_LINES } from '../shared/command-catalog.mjs';
@@ -95,6 +95,10 @@ import {
 import { withSessionBindingLock } from '../shared/session-binding-lock.mjs';
 import { t } from '../shared/i18n.mjs';
 import { isQqMessageAddressed, normalizeQqMentions } from './qq-mention.mjs';
+import {
+  isQqCardRejection, parseQqQuestionReply, qqQuestionCardOptions,
+  qqQuestionKeyboard, sendQqQuestionCard,
+} from './question-card.mjs';
 
 function interactionResolvedText() {
   return t('这个问题已在其他客户端处理，无需再次回答。');
@@ -678,9 +682,17 @@ export class QqHarnessBridge {
     const addressed = isQqMessageAddressed(message);
     const commandText = safeText(message);
     const cardReply = parseQqApprovalReply(commandText);
-    if (cardReply && !addressed) return Promise.resolve();
     const textOnly = !hasQqImageAttachments(message) && !hasQqFileAttachments(message);
     const menuTextOnly = textOnly && !qqReplyReference(message);
+    const questionReply = parseQqQuestionReply(commandText);
+    const menuPick = menuTextOnly && isQqMenuCommand(commandText)
+      ? parseQqMenuCommand(commandText) : null;
+    const liveMenuPick = Boolean(menuPick?.token
+      && this.#menus.hasLivePick(key, sender, menuPick.token));
+    // Button presses post a plain chat message without an @ in group chats.
+    // An opaque, live button token and an access-policy check take the place
+    // of the mention for that one message only.
+    const tokenCommand = Boolean(cardReply || questionReply || liveMenuPick);
     const sessionCommand = textOnly && isSessionCommand(commandText);
     const hostQuestion = this.#hasHostQuestion(key);
     const explicitMenu = menuTextOnly && isQqMenuCommand(commandText);
@@ -691,7 +703,7 @@ export class QqHarnessBridge {
       && this.#batchInputs.status(key).phase === 'idle';
     const menuInput = numericMenu
       ? `/m pick ${this.#menus.tokenFor(key, sender)} ${commandText}` : commandText;
-    if (addressed) {
+    if (addressed || tokenCommand) {
       const access = this.#accessPolicy
         ? evaluateInboundAccess(this.#accessPolicy, {
             conversationType: message.kind === 'c2c' ? 'direct' : 'group',
@@ -699,7 +711,8 @@ export class QqHarnessBridge {
             text: commandText,
             hasImages: hasQqImageAttachments(message),
             hasFiles: hasQqFileAttachments(message),
-            ...(explicitMenu || numericMenu || progressCommand || sessionCommand || isPermissionCommand(commandText)
+            ...(explicitMenu || numericMenu || progressCommand || sessionCommand
+              || isPermissionCommand(commandText) || tokenCommand
               ? { isCommand: true } : {}),
           })
         : senderAllowed(message, this.#ownerUserOpenid)
@@ -721,6 +734,9 @@ export class QqHarnessBridge {
       rememberConnectionTestTarget(this.#state, message.replyTarget);
     }
     const pending = this.#pendingInteractions.get(key);
+    if (questionReply) {
+      return this.#handleQuestionCardReply(message, messageId, key, sender, questionReply);
+    }
     const batchCommand = isBatchInputCommand(commandText);
     const batchStatus = this.#batchInputs.status(key);
     // Ordinary prompts and other commands end number selection. A pending
@@ -733,7 +749,7 @@ export class QqHarnessBridge {
         { message: batchInputGroupUnsupportedMessage() },
       );
     }
-    if (message.kind === 'c2c' && !cardReply
+    if (message.kind === 'c2c' && !cardReply && !questionReply
       && (batchCommand || batchStatus.phase === 'collecting')) {
       if (explicitMenu) return this.#finishLocalResult(message, messageId, {
         message: t('当前正在批量输入，请先发送 /send 或 /cancel，再打开菜单。'),
@@ -797,7 +813,7 @@ export class QqHarnessBridge {
       : (isModelCommand(commandText)
           ? runModelCommand
           : (isPresetCommand(commandText) ? runPresetCommand : null));
-    if (commandRunner && addressed) {
+    if (commandRunner && (addressed || liveMenuPick)) {
       let task;
       task = this.#processFastCommand(
         message,
@@ -829,7 +845,7 @@ export class QqHarnessBridge {
       cardToken: cardReply?.cardToken,
       text: hasQqImageAttachments(message) || hasQqFileAttachments(message)
         ? '' : cardReply?.text ?? commandText,
-      addressed,
+      addressed: addressed || Boolean(cardReply),
       hasPendingQuestion: Boolean(pending || hostQuestion),
       questionCompletion: pending?.submitting || pending?.claimedReplyMessageId
         ? pending.queue
@@ -1355,13 +1371,14 @@ export class QqHarnessBridge {
   async #pushProgress(target, key, text, kind = 'tool') {
     // The user can turn progress off while the last step is still buffered.
     if (!this.#state.includesToolProgressNotices?.()) return;
+    const line = text.replace(/[\r\n]+/gu, ' ').trim().slice(0, QQ_PROGRESS_TEXT_MAX_CHARS);
+    if (!line) return;
     const sentAt = kind === 'step' ? this.#stepProgressSentAt : this.#toolProgressSentAt;
     const now = Date.now();
     const last = sentAt.get(key) ?? 0;
     if (now - last < QQ_TOOL_PROGRESS_MIN_INTERVAL_MS) return;
     sentAt.set(key, now);
-    const line = text.replace(/[\r\n]+/gu, ' ').trim().slice(0, QQ_PROGRESS_TEXT_MAX_CHARS);
-    if (!line) return;
+    if (sentAt.size > 128) sentAt.delete(sentAt.keys().next().value);
     try {
       await this.#bot.sendText(target, line);
     } catch (error) {
@@ -1796,7 +1813,46 @@ export class QqHarnessBridge {
     }
   }
 
-  async #processInteractionReply(message, messageId, key, expected, attempt) {
+  /**
+   * A question button carries the option index of the displayed presentation,
+   * never free text. An unmatched token is consumed so a stale click cannot
+   * answer the current question or start a new turn.
+   */
+  #handleQuestionCardReply(message, messageId, key, sender, reply) {
+    const pending = this.#pendingInteractions.get(key);
+    const options = pending ? qqQuestionCardOptions(pending.questions[pending.index]) : null;
+    const valid = pending && pending.actor === sender && !pending.submitting
+      && !pending.needsPresentation && pending.attempt > 0
+      && pending.cardToken === reply.cardToken
+      && options && reply.number >= 1 && reply.number <= options.length;
+    if (!valid) {
+      return this.#finishLocalResult(message, messageId, {
+        message: t('这个选项按钮已失效，请直接回复当前问题的答案。'),
+      });
+    }
+    const expected = pending;
+    const attempt = pending.attempt;
+    const previous = pending.queue ?? Promise.resolve();
+    const current = previous
+      .catch(() => undefined)
+      .then(() => this.#processInteractionReply(message, messageId, key, expected, attempt, {
+        answerOverride: { id: expected.questions[expected.index].id,
+          selected: [options[reply.number - 1].label] },
+        bypassAddressed: true,
+      }))
+      .catch((error) => this.#handleInteractionFailure(message, messageId, error))
+      .finally(() => {
+        this.#acceptedMessageIds.delete(messageId);
+        if (expected.queue === current) expected.queue = null;
+      });
+    pending.queue = current;
+    return current;
+  }
+
+  async #processInteractionReply(message, messageId, key, expected, attempt, {
+    answerOverride = null,
+    bypassAddressed = false,
+  } = {}) {
     this.#signal?.throwIfAborted();
     const current = this.#pendingInteractions.get(key);
     const claimed = expected.claimedReplyMessageId === messageId;
@@ -1811,7 +1867,7 @@ export class QqHarnessBridge {
     this.#status.messagesReceived += 1;
     this.#status.lastMessageAt = new Date().toISOString();
 
-    if (!isQqMessageAddressed(message)) return;
+    if (!bypassAddressed && !isQqMessageAddressed(message)) return;
     const text = nonEmptyString(safeText(message));
     if (!text || hasQqImageAttachments(message) || hasQqFileAttachments(message)) {
       await this.#bot.sendText(message.replyTarget, t('请用文字回答当前问题。'));
@@ -1855,7 +1911,7 @@ export class QqHarnessBridge {
     }
     const question = pending.questions[pending.index];
     if (!question) return;
-    pending.answers.push(harnessAnswerForQuestion(question, text));
+    pending.answers.push(answerOverride ?? harnessAnswerForQuestion(question, text));
     pending.index += 1;
     if (pending.index < pending.questions.length) {
       if (pending.claimedReplyMessageId === messageId) {
@@ -2072,9 +2128,25 @@ export class QqHarnessBridge {
   async #sendQuestion(pending, question) {
     const { target, interactionId, index, msgSeq } = pending;
     const { signal } = pending.done;
-    const text = harnessQuestionText(question, index, pending.questions.length, {
+    const render = (hasButtons) => harnessQuestionText(question, index, pending.questions.length, {
       requiresMention: pending.requiresMention,
+      hasButtons,
     });
+    const cardText = render(true);
+    const cardOptions = qqQuestionCardOptions(question, cardText);
+    const hasButtons = Boolean(cardOptions && typeof this.#bot.send === 'function');
+    const text = hasButtons ? cardText : render(false);
+    const plainText = hasButtons ? render(false) : text;
+    // One presentation (and one msg_seq) owns one token, stable across retries
+    // of an accepted-but-unacknowledged send. A new question gets a new token.
+    if (pending.cardSeq !== msgSeq) {
+      pending.cardSeq = msgSeq;
+      pending.cardToken = hasButtons ? randomBytes(12).toString('hex') : undefined;
+    }
+    const keyboard = hasButtons ? qqQuestionKeyboard(pending.cardToken, cardOptions) : null;
+    const sendPlain = () => (target.msgId || target.eventId
+      ? sendPlainText(this.#bot, target, plainText, msgSeq)
+      : this.#bot.sendText(target, plainText));
     for (let attempt = 1; attempt <= QUESTION_RETRY_DELAYS_MS.length + 1; attempt++) {
       if (signal.aborted || this.#signal?.aborted || (pending.sync && !await pending.sync.valid())) return;
       // Web may have answered while the frame was buffered or QQ was offline.
@@ -2085,9 +2157,20 @@ export class QqHarnessBridge {
         // sendText generates a fresh msg_seq each time. Reuse one for an
         // anchored reply in case QQ accepted it but the ACK was lost.
         pending.attempt = attempt;
-        receipt = await (target.msgId || target.eventId
-          ? sendPlainText(this.#bot, target, text, msgSeq)
-          : this.#bot.sendText(target, text));
+        if (keyboard && pending.cardToken) {
+          try {
+            receipt = await sendQqQuestionCard(this.#bot, target, text, keyboard, msgSeq);
+          } catch (error) {
+            if (!isQqCardRejection(error)) throw error;
+            pending.cardToken = undefined;
+            this.#logQuestion('warn', 'keyboard rejected; using numbered text', {
+              ...context, bizCode: Number.isInteger(error?.bizCode) ? error.bizCode : undefined,
+            });
+            receipt = await sendPlain();
+          }
+        } else {
+          receipt = await sendPlain();
+        }
       } catch (error) {
         pending.attempt = 0;
         if (signal.aborted || this.#signal?.aborted) return;

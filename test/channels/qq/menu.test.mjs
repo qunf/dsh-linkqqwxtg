@@ -125,17 +125,17 @@ test('QQ main menu progress button flips with the persisted switch', async (t) =
       .map((button) => button.render_data.label);
   };
 
-  assert.deepEqual(await labels(), ['🔔 开启进度通知']);
+  assert.deepEqual(await labels(), ['12. 🔔 开启进度通知']);
 
   // 点按钮等于发 /progress on。
   await f.pick(12);
   assert.equal(f.state.includesToolProgressNotices(), true);
-  assert.deepEqual(await labels(), ['🔕 关闭进度通知']);
+  assert.deepEqual(await labels(), ['12. 🔕 关闭进度通知']);
   assert.match(f.latestMenu().text, /进度通知：开启/);
 
   await f.pick(12);
   assert.equal(f.state.includesToolProgressNotices(), false);
-  assert.deepEqual(await labels(), ['🔔 开启进度通知']);
+  assert.deepEqual(await labels(), ['12. 🔔 开启进度通知']);
 
   const restored = await new QqStateStore(join(f.dir, 'state.json')).load();
   assert.equal(restored.includesToolProgressNotices(), false);
