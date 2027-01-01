@@ -1964,7 +1964,7 @@ export class TelegramRuntime {
     const controller = new AbortController();
     this.#abortController = controller;
     try {
-      const transport = this.#createHttpTransport();
+      const transport = this.#createHttpTransport({ proxy: this.#config?.proxy });
       this.#httpTransport = transport;
       const api = this.#createApi({
         token: this.#token,

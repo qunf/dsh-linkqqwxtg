@@ -5,6 +5,7 @@ import {
   TokenBotConfigStore,
 } from '../shared/token-config-store.mjs';
 import { normalizeGroupTriggers } from './group-triggers.mjs';
+import { normalizeTelegramProxy } from './telegram-http.mjs';
 import {
   normalizeThinkingCheckButton,
   normalizeThinkingIntervalSeconds,
@@ -82,9 +83,10 @@ function normalizeTelegramBotExtension(value) {
   const hasThinkingInterval = Object.hasOwn(value, 'thinkingIntervalSeconds');
   const hasThinkingCheckButton = Object.hasOwn(value, 'thinkingCheckButton');
   const hasSendLimit = Object.hasOwn(value, 'sendLimitPerMinute');
+  const hasProxy = Object.hasOwn(value, 'proxy');
   if (!hasAccessMode && !hasAllowedUsers && !hasThinkingTraces && !hasGroupTriggers
     && !hasThinkingNumbering && !hasThinkingInterval && !hasThinkingCheckButton
-    && !hasSendLimit && !senderAccessDefault) return {};
+    && !hasSendLimit && !hasProxy && !senderAccessDefault) return {};
   try {
     const policy = normalizeTelegramAccessPolicy(value);
     return {
@@ -106,6 +108,8 @@ function normalizeTelegramBotExtension(value) {
         : {}),
       // Stored clamped so a bad value never reaches the runtime.
       ...(hasSendLimit ? { sendLimitPerMinute: normalizeSendLimitPerMinute(value.sendLimitPerMinute) } : {}),
+      // Per-bot outbound proxy; empty string clears it and falls back to env.
+      ...(hasProxy ? { proxy: normalizeTelegramProxy(value.proxy) } : {}),
     };
   } catch {
     return null;

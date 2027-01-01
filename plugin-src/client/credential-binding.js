@@ -48,6 +48,7 @@ export function CredentialBindingPanel({
   onSubmit,
   onCancel,
   children,
+  extraField = null,
 }) {
   const [identity, setIdentity] = React.useState('');
   const [secret, setSecret] = React.useState('');
@@ -102,6 +103,7 @@ export function CredentialBindingPanel({
         disabled: busy,
         required: true,
       })),
+    extraField,
     error ? h('p', { className: 'dim-credentialError', role: 'alert' }, error.message ?? String(error)) : null,
     h('div', { className: 'ddt-actions dim-viewActions dim-credentialActions' },
       h('button', {

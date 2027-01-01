@@ -71,7 +71,9 @@ function payloadFailure(endpoint, payload) {
     return exactKeys(payload, []) ? null : 'connection.status does not accept fields.';
   }
   if (endpoint === TOKEN_BOT_ENDPOINTS.bindCredentials) {
-    return exactKeys(payload, ['token']) && validToken(payload.token)
+    return exactKeys(payload, ['token', 'proxy']) && validToken(payload.token)
+      && (payload.proxy === undefined
+        || (typeof payload.proxy === 'string' && payload.proxy.length <= 1024))
       ? null : 'bot.bind-credentials requires a Bot Token.';
   }
   if (endpoint === TOKEN_BOT_ENDPOINTS.reconnectBot) {
@@ -152,7 +154,7 @@ function operationError(channel, error) {
   if (channel === 'Telegram' && TELEGRAM_NETWORK_ERRORS.has(error?.code)) {
     return {
       code: 'telegram-network-error',
-      message: '无法访问 Telegram Bot API。请检查网络或代理设置；Node.js 22.21+ 可设置 NODE_USE_ENV_PROXY=1，并配置 HTTPS_PROXY、HTTP_PROXY 和 NO_PROXY，然后重启 dsh web。',
+      message: '无法访问 Telegram Bot API。请检查网络，或在 Telegram 机器人设置中填写代理（支持 HTTP / HTTPS / SOCKS5）；也可在 Node.js 22.21+ 设置 NODE_USE_ENV_PROXY=1、HTTPS_PROXY、HTTP_PROXY 和 NO_PROXY 后重启 dsh web。',
     };
   }
   if (error?.code === 'discord-intents') {

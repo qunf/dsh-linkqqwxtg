@@ -90,6 +90,8 @@ export function createTokenChannelApi(channel, connectionSummary, {
       thinkingCheckButton: normalizeThinkingCheckButton(value.thinkingCheckButton),
       // Absent or unusable falls back to the same default the backend applies.
       sendLimitPerMinute: normalizeSendLimitPerMinute(value.sendLimitPerMinute),
+      // Masked proxy display string; proxy credentials are never sent to the browser.
+      proxy: text(value.proxy, '', 1_024),
       ...(Object.hasOwn(value, 'accessPolicy')
         ? { accessPolicy: normalizeAccessPolicy(value.accessPolicy) }
         : {}),

@@ -252,7 +252,14 @@ If this machine must use a forward proxy to reach Feishu, set `HTTPS_PROXY` to a
 
 WeCom bots use `ws` for their persistent connection. To use a proxy, set `NODE_USE_ENV_PROXY=1` and `HTTPS_PROXY` in the environment that launches DSH. If the proxy cannot carry WebSockets and direct access works, append `openws.work.weixin.qq.com` to `NO_PROXY` and restart DSH. The diagnostic stage `connection.start` covers the handshake and `credential.verify` covers subscription authentication. If authentication is rejected, check that the Bot ID and Secret belong to the same bot.
 
-If this machine cannot reach the Telegram Bot API directly, use Node.js 22.21 or newer and enable Node's environment proxy support before starting `dsh web`:
+If this machine cannot reach the Telegram Bot API directly, you can enter a proxy right in the Telegram section of the IM settings page — no environment variables or Host restart needed:
+
+- **When binding a bot**: the optional “Proxy” field in the “Connect Telegram bot manually” form is used for the initial Bot Token verification and long polling.
+- **For an existing bot**: expand the bot card settings, fill in the proxy address under “Proxy settings”, and click “Save proxy” (or “Clear proxy” to fall back to the default).
+
+`http://`, `https://`, and `socks5://` proxies are supported, with optional `username:password@` credentials (for example `http://user:pass@127.0.0.1:7890` or `socks5://127.0.0.1:1080`). Each bot saves its own proxy, and an explicit proxy takes precedence over environment variables such as `NO_PROXY`. The Bot API URL stays `https://api.telegram.org`, so HTTPS protects the Bot Token end to end and the proxy cannot see it. Long polling `getUpdates` may require the proxy to hold connections open for more than 25 seconds; a timeout of 60 seconds or more is recommended. Proxy credentials are never sent back to the browser — the settings page shows a masked address, and re-entering the full URL replaces the credentials.
+
+The environment-variable approach remains available: use Node.js 22.21 or newer and enable Node's environment proxy support before starting `dsh web`:
 
 ```sh
 NODE_USE_ENV_PROXY=1 \
@@ -266,6 +273,7 @@ Use the proxy URL required by your network and restart the Host after changing i
 
 | Default behavior | Description |
 | --- | --- |
+| Bot proxy | Each Telegram bot can have its own outbound proxy, entered manually at bind time or under “Proxy settings” in the bot card. Supports HTTP / HTTPS / SOCKS5 with optional credentials, needs no Host restart, and never echoes credentials to the browser. |
 | Bot alias | Click the pencil beside a bot name to set an alias. Saving updates the display immediately, without restarting or reconnecting. The original name is retained; choose “Restore original name” or save an empty alias to restore it. Aliases only affect names shown in the local settings page. |
 | Bot workspace | Each bot stores its workspace independently. New bots use `$DSH_HOME/im` (`~/.dsh/im` when unset); the directory is created when a bot or conversation selects it. Starting the plugin does not create it when all bots and conversations use other workspaces. New sessions appear under Ungrouped. Change it later from the bot card. An explicit `workspace` takes precedence, and `dshHome` overrides the `DSH_HOME` environment variable. |
 | Model | Every bot in each IM channel can choose a model directly below its workspace, or follow the Host default. A change applies only to later new Sessions; send `/new` and then an ordinary message in the current chat to use it. |

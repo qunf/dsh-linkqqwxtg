@@ -18,6 +18,7 @@ export class TokenBotController {
   #inspectToken;
   #deriveIdentity;
   #maskPlatformId;
+  #configFromBinding;
   #createRuntime;
   #deleteState;
   #logger;
@@ -35,6 +36,7 @@ export class TokenBotController {
     inspectToken,
     deriveIdentity,
     maskPlatformId,
+    configFromBinding = null,
     createRuntime,
     deleteState = async () => {},
     logger = console,
@@ -60,6 +62,7 @@ export class TokenBotController {
     this.#inspectToken = inspectToken;
     this.#deriveIdentity = deriveIdentity;
     this.#maskPlatformId = maskPlatformId;
+    this.#configFromBinding = configFromBinding;
     this.#createRuntime = createRuntime;
     this.#deleteState = deleteState;
     this.#logger = logger;
@@ -107,11 +110,11 @@ export class TokenBotController {
     return this.status();
   }
 
-  async bindCredentials({ token } = {}) {
+  async bindCredentials({ token, ...options } = {}) {
     if (this.#closed) throw new Error(`${this.#descriptor.label} controller is closed`);
     const normalizedToken = cleanString(token);
     if (!normalizedToken) throw new TypeError(`${this.#descriptor.label} Bot Token is required`);
-    const inspected = await this.#inspectToken(normalizedToken);
+    const inspected = await this.#inspectToken(normalizedToken, options);
     const platformId = cleanString(inspected?.platformId);
     const name = cleanString(inspected?.name);
     if (!platformId || !name) throw new Error(`${this.#descriptor.label} returned an invalid bot identity`);
@@ -120,7 +123,10 @@ export class TokenBotController {
       if (this.#closed) throw new Error(`${this.#descriptor.label} controller is closed`);
       const previousConfig = this.#configStore.getByPlatformId(platformId);
       const previousToken = await atConnectionStage('credential.read', () => this.#credentials.resolve(identity.tokenRef), 'credential-store');
+      const bindingConfig = typeof this.#configFromBinding === 'function'
+        ? await this.#configFromBinding(options) : {};
       const config = {
+        ...bindingConfig,
         botId: identity.botId,
         platformId,
         tokenRef: identity.tokenRef,

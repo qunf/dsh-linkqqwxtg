@@ -65,6 +65,7 @@ const COMPOSED = Object.freeze({
   '读取失败：{error}': 'Could not read the session: {error}',
   '已显示 {shown} / {total} 条正文': 'Showing {shown} / {total} messages',
   '加载失败：{error}': 'Could not load channel sessions: {error}',
+  '当前代理：{proxy}（凭据已隐藏）': 'Current proxy: {proxy} (credentials hidden)',
 });
 
 const EN = Object.freeze({
@@ -1472,6 +1473,19 @@ const EN = Object.freeze({
   '{n} 分钟前': '{n} minutes ago',
   '{n} 小时前': '{n} hours ago',
   '{n} 天前': '{n} days ago',
+  '代理地址无效，请填写 http://、https:// 或 socks5:// 开头的完整地址（可含用户名与密码）。': 'Invalid proxy URL. Enter a full http://, https://, or socks5:// address (username and password are optional).',
+  '代理（可选）': 'Proxy (optional)',
+  'http://127.0.0.1:7890（支持 socks5:// 与用户名密码）': 'http://127.0.0.1:7890 (socks5:// and credentials supported)',
+  '无法直连 Telegram Bot API 时填写；留空则使用进程环境变量代理。': 'Fill in when Telegram Bot API cannot be reached directly; leave blank to use the process environment proxy.',
+  '代理已保存，机器人已重新连接。': 'Proxy saved; the bot has reconnected.',
+  '已清除代理设置。': 'Proxy setting cleared.',
+  '保存失败': 'Save failed',
+  '代理设置': 'Proxy settings',
+  '出站代理': 'Outbound proxy',
+  '未设置专属代理；留空则使用进程环境变量代理（NODE_USE_ENV_PROXY / HTTPS_PROXY）': 'No dedicated proxy set; leave blank to use the process environment proxy (NODE_USE_ENV_PROXY / HTTPS_PROXY)',
+  '保存代理': 'Save proxy',
+  '清除代理': 'Clear proxy',
+  '支持 HTTP / HTTPS / SOCKS5 代理；Bot API 地址保持 https://api.telegram.org，代理看不到 Bot Token。': 'Supports HTTP / HTTPS / SOCKS5 proxies; the Bot API URL stays https://api.telegram.org, so the proxy cannot see the Bot Token.',
 });
 
 export const en = EN;

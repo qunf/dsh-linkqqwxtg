@@ -19,6 +19,10 @@ const CSS = String.raw`
 .dim-accountSettingsSelect:disabled { opacity: 0.5; cursor: not-allowed; }
 .dim-accountSettingsNumber { appearance: textfield; flex: none; width: 64px; margin: 0; padding: 4px 6px; border: 1px solid var(--dsw-alias-border-l2, #dfe1e5); border-radius: 6px; background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1f2329); font: inherit; font-size: 13px; line-height: 20px; text-align: center; }
 .dim-accountSettingsNumber:disabled { opacity: 0.5; cursor: not-allowed; }
+.dim-accountSettingsProxy { flex: none; width: min(260px, 55%); min-width: 0; margin: 0; padding: 5px 8px; border: 1px solid var(--dsw-alias-border-l2, #dfe1e5); border-radius: 6px; background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1f2329); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.dim-accountSettingsProxy:disabled { opacity: 0.5; cursor: not-allowed; }
+.dim-accountSettingsActions { display: flex; gap: 8px; margin-top: 8px; }
+.dim-accountSettingsError { margin: 6px 0 0; color: #d93026; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .dim-accountSettingsSwitch::before { transition: none; } }
 `;
 

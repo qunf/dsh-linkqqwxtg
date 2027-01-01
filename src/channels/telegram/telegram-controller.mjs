@@ -18,8 +18,26 @@ import {
   resolveGroupReference,
 } from './group-triggers.mjs';
 import { inspectTelegramToken, TelegramApi } from './telegram-api.mjs';
-import { createTelegramHttpTransport } from './telegram-http.mjs';
+import {
+  createTelegramHttpTransport,
+  maskTelegramProxy,
+  normalizeTelegramProxy,
+} from './telegram-http.mjs';
 import { TELEGRAM_DESCRIPTOR } from './telegram-bridge.mjs';
+
+async function inspectWithProxy(token, options, createHttpTransport) {
+  const proxy = normalizeTelegramProxy(options?.proxy);
+  if (!proxy) return inspectTelegramToken(token);
+  const transport = createHttpTransport({ proxy });
+  try {
+    return await inspectTelegramToken(token, {
+      fetchImpl: transport.fetchImpl,
+      FormDataImpl: transport.FormDataImpl,
+    });
+  } finally {
+    await transport.destroy?.();
+  }
+}
 
 export class TelegramController extends TokenBotController {
   #configStore;
@@ -36,9 +54,17 @@ export class TelegramController extends TokenBotController {
     super({
       ...options,
       descriptor: TELEGRAM_DESCRIPTOR,
-      inspectToken: options.inspectToken ?? inspectTelegramToken,
+      inspectToken: options.inspectToken ?? ((token, bindingOptions) => inspectWithProxy(
+        token,
+        bindingOptions,
+        options.createHttpTransport ?? createTelegramHttpTransport,
+      )),
       deriveIdentity: deriveTelegramBotIdentity,
       maskPlatformId: maskTelegramBotId,
+      configFromBinding: options.configFromBinding ?? (({ proxy } = {}) => {
+        const normalized = normalizeTelegramProxy(proxy);
+        return normalized ? { proxy: normalized } : {};
+      }),
     });
     this.#configStore = options.configStore;
     this.#credentials = options.credentials ?? null;
@@ -66,9 +92,17 @@ export class TelegramController extends TokenBotController {
           thinkingCheckButton: normalizeThinkingCheckButton(config?.thinkingCheckButton),
           groupTriggers: normalizeGroupTriggers(config?.groupTriggers),
           sendLimitPerMinute: normalizeSendLimitPerMinute(config?.sendLimitPerMinute),
+          // Masked so proxy credentials never reach the browser.
+          proxy: maskTelegramProxy(config?.proxy),
         };
       }),
     };
+  }
+
+  /** Persist the per-bot outbound proxy; the runtime restarts with the new value. */
+  async setProxy(botId, value) {
+    const proxy = normalizeTelegramProxy(value);
+    return this.updateBotConfig(botId, (config) => ({ ...config, proxy }));
   }
 
   async setAccessPolicy(botId, value) {
@@ -183,7 +217,7 @@ export class TelegramController extends TokenBotController {
       return Object.freeze({ chatId: reference.chatId, title: null, type: null, verified: false });
     }
     if (!token) return resolveGroupReference(input, {});
-    const transport = this.#createHttpTransport();
+    const transport = this.#createHttpTransport({ proxy: config.proxy });
     try {
       const api = this.#createApi({
         token,
